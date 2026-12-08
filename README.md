@@ -39,7 +39,7 @@ Visit http://localhost:3000. On Windows PowerShell use `Copy-Item .env.example .
 | USER (second owner) | viewer@test.com | Viewer@123 |
 
 ## Architecture
-Browser → Next.js proxy → Server Component / Route Handler / Server Action → shared service authorization and Zod validation → Prisma singleton → MongoDB. Auth.js credentials verifies bcrypt hashes, JWT sessions store ID and role, and protected services re-read the current account role from the database. The catalog is read directly on the server; the original dataset is now seed-only in `prisma/catalog.ts`. The UI keeps the existing dark cinema design and local artwork. Movie and TV detail URLs use slugs; REST item URLs use MongoDB ObjectIds. Cast is embedded; genres have bidirectional ID arrays. The watchlist is tied to the authenticated user, with a unique compound index. Reviews use ratings 1–5, catalog ratings 0–10. Providers are illustrative; trailers link to YouTube. This is a discovery/catalog app, not a video hosting service.
+Browser → Next.js proxy → Server Component / Route Handler / Server Action → shared service authorization and Zod validation → Prisma singleton → MongoDB. Login verifies bcrypt password hashes, then sets a signed, HTTP-only session cookie for seven days. Logout clears the cookie. The proxy verifies the signature and expiry; protected services re-read the current account role from the database. Authentication is implemented in this project without NextAuth. The catalog is read directly on the server; the original dataset is now seed-only in `prisma/catalog.ts`. The UI keeps the existing dark cinema design and local artwork. Movie and TV detail URLs use slugs; REST item URLs use MongoDB ObjectIds. Cast is embedded; genres have bidirectional ID arrays. The watchlist is tied to the authenticated user, with a unique compound index. Reviews use ratings 1–5, catalog ratings 0–10. Providers are illustrative; trailers link to YouTube. This is a discovery/catalog app, not a video hosting service.
 
 ![Entity relationship diagram](docs/erd.png)
 
@@ -60,7 +60,7 @@ Browser → Next.js proxy → Server Component / Route Handler / Server Action �
 | `/403` | GET | Public | Forbidden explanation |
 
 ## REST endpoints
-All application API failures return `{ "error": "friendly message" }`. 500 is possible for unexpected server/database failures. Invalid request data gives 400. Auth.js protocol routes use its own response format.
+All application API failures return `{ "error": "friendly message" }`. 500 is possible for unexpected server/database failures. Invalid request data gives 400.
 
 | Method | Path | Auth / role | Body or query | Codes |
 |---|---|---|---|---|
@@ -83,22 +83,14 @@ All application API failures return `{ "error": "friendly message" }`. 500 is po
 | DELETE | `/api/reviews/[id]` | Owner or ADMIN | Review ObjectId | 200,400,401,403,404,500 |
 | POST | `/api/contact` | Public | name,email,subject,message | 201,400,500 |
 | GET | `/api/contact` | ADMIN | None | 200,401,403,500 |
-| GET/POST | `/api/auth/[...nextauth]` | Auth.js protocol | CSRF, credentials callback, session, signout | Auth.js-managed |
+| POST | `/api/auth/login` | Public | email, password; sets signed HTTP-only cookie | 200,400,401,403,500 |
+| POST | `/api/auth/logout` | Signed in or guest | Clears session cookie | 200,403 |
 
-Media input: slug, title, type (MOVIE/TV), synopsis, overview, releaseYear, durationOrSeasons, rating, posterUrl, backdropUrl, trailerUrl (YouTube watch URL), director, mood, providers (string array), cast (string array), genres (string array), featured/trending (booleans). Artwork paths must point to existing local assets; image upload is not implemented. See `docs/postman_collection.json` for sample payloads. Import it into Postman and run requests in order, using the cookie jar; login flows obtain a CSRF token first. Use a fresh database for predictable test results.
+Media input: slug, title, type (MOVIE/TV), synopsis, overview, releaseYear, durationOrSeasons, rating, posterUrl, backdropUrl, trailerUrl (YouTube watch URL), director, mood, providers (string array), cast (string array), genres (string array), featured/trending (booleans). Artwork paths must point to existing local assets; image upload is not implemented. See `docs/postman_collection.json` for sample payloads. Import it into Postman and run requests in order, using the cookie jar; login and logout use JSON POST requests. Use a fresh database for predictable test results.
 
 ## Server Actions
 `watchlistActions.ts` toggles and changes status; `reviewActions.ts` adds/deletes reviews; `mediaActions.ts` creates/updates/deletes media; `contactActions.ts` persists messages. All call the same services as the REST API, return friendly feedback and revalidate the layout after mutations. Admin pages and watchlist pages independently check access before reading protected data.
 
-## Demo and submission
-- Original A3 repository: https://github.com/i242135-cell/CS4032-A3-LUMEN (not verified as containing this semester upgrade).
-- Original frontend deployment: https://lumenbnk.vercel.app/ (not a deployment of this upgrade).
-- Full-stack semester repository: https://github.com/i242135-cell/CS4032-G02-LUMEN-Fullstack
-- The full-stack semester upgrade does not yet have a published deployment URL.
-- For a hosted deployment, set `DATABASE_URL` to a MongoDB Atlas connection string, `AUTH_SECRET` to a random secret, and `AUTH_URL` to the deployed origin. Run `node --env-file=.env.production.local --import tsx prisma/seed-catalog.ts` locally to populate titles without the public demo accounts. Keep `.env.production.local` out of Git.
-- [Recorded browser walkthrough](docs/browser-walkthrough.mp4) and [three-member recording script](docs/demo-script.md). The short silent walkthrough is rehearsal footage. The assessed group recording requires all three presenters.
-- Record 12–15 minutes, all three members speaking; follow `docs/demo-checklist.md`.
-- Exclude `.env`, `node_modules`, `.next`. The dependency lock includes the full-stack dependencies.
 
 ## AI disclosure and verification
 ChatGPT assisted with extending the existing Assignment 3 source, schema design, authentication, route handlers, forms, documentation and static checks. No prebuilt starter was used. The contribution table above is a proposed division, not a claim that members independently wrote generated code. Each member must review and explain their section.

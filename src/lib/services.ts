@@ -8,10 +8,15 @@ import { ZodError } from 'zod';
 export class Problem extends Error {
     constructor(public status: number, message: string) { super(message); }
 }
-export async function requireUser(admin = false) { const session = await auth(); if (!session?.user?.id)
-    throw new Problem(401, 'Please log in.'); const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { id: true, role: true, name: true } }); if (!user)
-    throw new Problem(401, 'Please log in.'); if (admin && user.role !== 'ADMIN')
-    throw new Problem(403, 'Admin access required.'); return user; }
+export async function requireUser(admin = false) {
+    const session = await auth();
+    if (!session?.user?.id) throw new Problem(401, 'Please log in.');
+    // Re-read the role so an account cannot keep old permissions from its cookie.
+    const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { id: true, role: true, name: true } });
+    if (!user) throw new Problem(401, 'Please log in.');
+    if (admin && user.role !== 'ADMIN') throw new Problem(403, 'Admin access required.');
+    return user;
+}
 export function failure(e: unknown) { if (e instanceof Problem)
     return { status: e.status, error: e.message }; if (e instanceof ZodError)
     return { status: 400, error: e.issues[0]?.message ?? 'Invalid input.' }; if (e instanceof SyntaxError)

@@ -1,15 +1,15 @@
-# Local verification • 4 December 2026
+# Verification • 8 December 2026
 
-The tests ran against the production Next.js server, Prisma 6.19 and a real local MongoDB 6.0.20 single-node replica set. The database was initialized using Prisma db push and db seed. Six model collections were created and 26 titles were seeded. The test run used demo accounts only.
+The manual authentication flow was checked against a local Next.js server and a MongoDB replica set seeded with demo accounts and titles.
 
-| Check | Observed result |
+| Check | Result |
 |---|---|
-| Dependency installation, Prisma generation and schema validation | Passed |
-| ESLint and production build with TypeScript checking | Passed |
-| Postman collection executed with Newman | 47 requests, 97 assertions, zero failures |
-| Authorization | Guest requests returned 401, regular user admin operations returned 403, cross-account watchlist reads, updates and deletes returned 403 |
-| Catalog API | Public listing, query parameters, invalid ID, missing title and administrator create, edit and delete exercised |
-| Chromium | Homepage, login callback, wrong password, user watchlist, owned entry details, forbidden admin page, logout, admin dashboard and create/edit/delete forms passed |
-| Prisma Studio | Opened the User collection with the pinned Prisma CLI and verified that the seeded admin row was visible. A database check confirmed bcrypt hash prefixes on every user |
+| ESLint and production build with TypeScript | Passed |
+| Updated Postman collection with Newman | 41 requests, 85 assertions, zero failures |
+| Login and logout | Wrong password returned 401; valid login set an HTTP-only cookie; logout cleared it |
+| Session protection | Guest requests returned 401 or redirected; a changed cookie signature returned 401 |
+| Roles and ownership | Admin pages worked for admin; regular user admin operations returned 403; cross-account watchlist access returned 403 |
+| Browser | Regular user login reached the watchlist; logout returned to the public homepage |
+| Origin check | Cross-origin logout request returned 403 |
 
-Screenshots from the running app and Studio are in screenshots/. The Docker Compose launcher targets local student machines. Docker was unavailable in the test environment, so the replica set was started directly. No hosted deployment or portal submission was verified.
+The full request output is in `docs/postman-results.txt`. Demo credentials are public test data; use separate accounts for a non-demo deployment.

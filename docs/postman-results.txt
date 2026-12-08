@@ -1,263 +1,231 @@
-(node:305) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
-(Use `node --trace-deprecation ...` to show where the warning was created)
 newman
 
 LUMEN Semester Project — API & Authorization Tests
 
 → Public list
-  GET http://localhost:3001/api/media?page=1&limit=12 [200 OK, 10.97kB, 213ms]
+  GET http://localhost:3000/api/media?page=1&limit=12 [200 OK, 10.96kB, 891ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Genre list
-  GET http://localhost:3001/api/genres [200 OK, 900B, 14ms]
+  GET http://localhost:3000/api/genres [200 OK, 900B, 349ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Search and paginate
-  GET http://localhost:3001/api/media?q=interstellar&type=MOVIE&genre=Sci-Fi&page=1&limit=12 [200 OK, 1.24kB, 15ms]
+  GET http://localhost:3000/api/media?q=interstellar&type=MOVIE&genre=Sci-Fi&page=1&limit=12 [200 OK, 1.24kB, 705ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Public title
-  GET http://localhost:3001/api/media/6b12c878e54d3c8790e25373 [200 OK, 1.11kB, 17ms]
+  GET http://localhost:3000/api/media/6b12d40102b725cca66b3900 [200 OK, 1.22kB, 1513ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Invalid ID
-  GET http://localhost:3001/api/media/bad [400 Bad Request, 322B, 12ms]
+  GET http://localhost:3000/api/media/bad [400 Bad Request, 322B, 28ms]
   ✓  Status 400
   ✓  No password hashes
 
 → Missing title
-  GET http://localhost:3001/api/media/000000000000000000000000 [404 Not Found, 326B, 9ms]
+  GET http://localhost:3000/api/media/000000000000000000000000 [404 Not Found, 326B, 263ms]
   ✓  Status 404
   ✓  No password hashes
 
 → Guest watchlist
-  GET http://localhost:3001/api/watchlist [401 Unauthorized, 327B, 17ms]
+  GET http://localhost:3000/api/watchlist [401 Unauthorized, 327B, 115ms]
   ✓  Status 401
   ✓  No password hashes
 
 → Guest create media
-  POST http://localhost:3001/api/media [401 Unauthorized, 327B, 11ms]
+  POST http://localhost:3000/api/media [401 Unauthorized, 327B, 11ms]
   ✓  Status 401
   ✓  No password hashes
 
 → Register test account
-  POST http://localhost:3001/api/auth/register [201 Created, 408B, 421ms]
+  POST http://localhost:3000/api/auth/register [201 Created, 408B, 1154ms]
   ✓  Status 201
   ✓  No password hashes
 
 → Duplicate email
-  POST http://localhost:3001/api/auth/register [400 Bad Request, 354B, 386ms]
+  POST http://localhost:3000/api/auth/register [400 Bad Request, 354B, 768ms]
   ✓  Status 400
   ✓  No password hashes
 
 → Public contact
-  POST http://localhost:3001/api/contact [201 Created, 368B, 11ms]
+  POST http://localhost:3000/api/contact [201 Created, 368B, 764ms]
   ✓  Status 201
   ✓  No password hashes
 
 → Public reviews
-  GET http://localhost:3001/api/reviews?mediaItemId=6b12c878e54d3c8790e25373 [200 OK, 293B, 15ms]
-  ✓  Status 200
-  ✓  No password hashes
-
-→ CSRF for regular
-  GET http://localhost:3001/api/auth/csrf [200 OK, 735B, 13ms]
+  GET http://localhost:3000/api/reviews?mediaItemId=6b12d40102b725cca66b3900 [200 OK, 293B, 1180ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Login regular
-  POST http://localhost:3001/api/auth/callback/credentials [200 OK, 382.66kB, 544ms]
+  POST http://localhost:3000/api/auth/login [200 OK, 667B, 673ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Verify regular session
-  GET http://localhost:3001/api/auth/session [200 OK, 1.13kB, 15ms]
+  GET http://localhost:3000/api/account [200 OK, 357B, 291ms]
   ✓  Status 200
   ✓  No password hashes
   ✓  Correct role
 
 → My profile
-  GET http://localhost:3001/api/account [200 OK, 357B, 19ms]
+  GET http://localhost:3000/api/account [200 OK, 357B, 205ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Forbidden media create
-  POST http://localhost:3001/api/media [403 Forbidden, 332B, 8ms]
+  POST http://localhost:3000/api/media [403 Forbidden, 332B, 284ms]
   ✓  Status 403
   ✓  No password hashes
 
 → Forbidden contacts
-  GET http://localhost:3001/api/contact [403 Forbidden, 332B, 10ms]
+  GET http://localhost:3000/api/contact [403 Forbidden, 332B, 208ms]
   ✓  Status 403
   ✓  No password hashes
 
 → Watchlist list
-  GET http://localhost:3001/api/watchlist [200 OK, 2.27kB, 14ms]
+  GET http://localhost:3000/api/watchlist [200 OK, 2.27kB, 1103ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Create review
-  POST http://localhost:3001/api/reviews [201 Created, 543B, 18ms]
+  POST http://localhost:3000/api/reviews [201 Created, 543B, 1816ms]
   ✓  Status 201
   ✓  No password hashes
 
 → Delete own review
-  DELETE http://localhost:3001/api/reviews/6b12c8977147ce8595c137f6 [200 OK, 302B, 13ms]
-  ✓  Status 200
-  ✓  No password hashes
-
-→ CSRF for logout
-  GET http://localhost:3001/api/auth/csrf [200 OK, 445B, 6ms]
+  DELETE http://localhost:3000/api/reviews/6b17ab81132e893de1416860 [200 OK, 302B, 1300ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Logout
-  POST http://localhost:3001/api/auth/signout [200 OK, 382.45kB, 79ms]
-  ✓  Status 200
-  ✓  No password hashes
-
-→ CSRF for second user
-  GET http://localhost:3001/api/auth/csrf [200 OK, 445B, 15ms]
+  POST http://localhost:3000/api/auth/logout [200 OK, 373B, 21ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Login second user
-  POST http://localhost:3001/api/auth/callback/credentials [200 OK, 382.7kB, 423ms]
+  POST http://localhost:3000/api/auth/login [200 OK, 674B, 719ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Verify second user session
-  GET http://localhost:3001/api/auth/session [200 OK, 1.19kB, 9ms]
+  GET http://localhost:3000/api/account [200 OK, 360B, 186ms]
   ✓  Status 200
   ✓  No password hashes
   ✓  Correct role
 
 → Forbidden other user read
-  GET http://localhost:3001/api/watchlist/6b12c878e54d3c8790e2537b [403 Forbidden, 344B, 21ms]
+  GET http://localhost:3000/api/watchlist/6b12d41702b725cca66b3922 [403 Forbidden, 344B, 1890ms]
   ✓  Status 403
   ✓  No password hashes
 
 → Forbidden other user update
-  PATCH http://localhost:3001/api/watchlist/6b12c878e54d3c8790e2537b [403 Forbidden, 344B, 16ms]
+  PATCH http://localhost:3000/api/watchlist/6b12d41702b725cca66b3922 [403 Forbidden, 344B, 482ms]
   ✓  Status 403
   ✓  No password hashes
 
 → Forbidden other user delete
-  DELETE http://localhost:3001/api/watchlist/6b12c878e54d3c8790e2537b [403 Forbidden, 344B, 11ms]
+  DELETE http://localhost:3000/api/watchlist/6b12d41702b725cca66b3922 [403 Forbidden, 344B, 326ms]
   ✓  Status 403
   ✓  No password hashes
 
 → Save title
-  POST http://localhost:3001/api/watchlist [200 OK, 305B, 18ms]
+  POST http://localhost:3000/api/watchlist [200 OK, 305B, 1473ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Read saved list
-  GET http://localhost:3001/api/watchlist [200 OK, 1.21kB, 13ms]
+  GET http://localhost:3000/api/watchlist [200 OK, 1.32kB, 1009ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Read own saved title
-  GET http://localhost:3001/api/watchlist/6b12c8987147ce8595c137f7 [200 OK, 1.21kB, 11ms]
+  GET http://localhost:3000/api/watchlist/6b17ab87132e893de1416861 [200 OK, 1.32kB, 1103ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Mark watched
-  PATCH http://localhost:3001/api/watchlist/6b12c8987147ce8595c137f7 [200 OK, 343B, 12ms]
+  PATCH http://localhost:3000/api/watchlist/6b17ab87132e893de1416861 [200 OK, 343B, 1166ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Remove own saved title
-  DELETE http://localhost:3001/api/watchlist/6b12c8987147ce8595c137f7 [200 OK, 302B, 15ms]
-  ✓  Status 200
-  ✓  No password hashes
-
-→ CSRF for logout
-  GET http://localhost:3001/api/auth/csrf [200 OK, 445B, 5ms]
+  DELETE http://localhost:3000/api/watchlist/6b17ab87132e893de1416861 [200 OK, 302B, 747ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Logout
-  POST http://localhost:3001/api/auth/signout [200 OK, 382.45kB, 38ms]
-  ✓  Status 200
-  ✓  No password hashes
-
-→ CSRF for admin
-  GET http://localhost:3001/api/auth/csrf [200 OK, 445B, 5ms]
+  POST http://localhost:3000/api/auth/logout [200 OK, 373B, 19ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Login admin
-  POST http://localhost:3001/api/auth/callback/credentials [200 OK, 382.7kB, 462ms]
+  POST http://localhost:3000/api/auth/login [200 OK, 660B, 626ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Verify admin session
-  GET http://localhost:3001/api/auth/session [200 OK, 1.13kB, 7ms]
+  GET http://localhost:3000/api/account [200 OK, 354B, 175ms]
   ✓  Status 200
   ✓  No password hashes
   ✓  Correct role
 
 → Admin totals
-  GET http://localhost:3001/api/admin/stats [200 OK, 317B, 12ms]
+  GET http://localhost:3000/api/admin/stats [200 OK, 317B, 466ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Admin creates title
-  POST http://localhost:3001/api/media [201 Created, 903B, 20ms]
+  POST http://localhost:3000/api/media [201 Created, 903B, 2.5s]
   ✓  Status 201
   ✓  No password hashes
 
 → Admin updates title
-  PATCH http://localhost:3001/api/media/6b12c8997147ce8595c137f8 [200 OK, 899B, 22ms]
+  PATCH http://localhost:3000/api/media/6b17ab8e132e893de1416862 [200 OK, 899B, 4.7s]
   ✓  Status 200
   ✓  No password hashes
 
 → Read edited title
-  GET http://localhost:3001/api/media/6b12c8997147ce8595c137f8 [200 OK, 912B, 7ms]
+  GET http://localhost:3000/api/media/6b17ab8e132e893de1416862 [200 OK, 912B, 815ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Admin deletes title
-  DELETE http://localhost:3001/api/media/6b12c8997147ce8595c137f8 [200 OK, 302B, 29ms]
+  DELETE http://localhost:3000/api/media/6b17ab8e132e893de1416862 [200 OK, 302B, 3.4s]
   ✓  Status 200
   ✓  No password hashes
 
 → Admin reads contacts
-  GET http://localhost:3001/api/contact [200 OK, 638B, 13ms]
-  ✓  Status 200
-  ✓  No password hashes
-
-→ CSRF for logout
-  GET http://localhost:3001/api/auth/csrf [200 OK, 445B, 4ms]
+  GET http://localhost:3000/api/contact [200 OK, 465B, 430ms]
   ✓  Status 200
   ✓  No password hashes
 
 → Logout
-  POST http://localhost:3001/api/auth/signout [200 OK, 382.45kB, 48ms]
+  POST http://localhost:3000/api/auth/logout [200 OK, 373B, 11ms]
   ✓  Status 200
   ✓  No password hashes
 
-┌─────────────────────────┬───────────────────┬───────────────────┐
-│                         │          executed │            failed │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              iterations │                 1 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│                requests │                47 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│            test-scripts │                47 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│      prerequest-scripts │                 0 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              assertions │                97 │                 0 │
-├─────────────────────────┴───────────────────┴───────────────────┤
-│ total run duration: 4.3s                                        │
-├─────────────────────────────────────────────────────────────────┤
-│ total data received: 2.31MB (approx)                            │
-├─────────────────────────────────────────────────────────────────┤
-│ average response time: 66ms [min: 4ms, max: 544ms, s.d.: 136ms] │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 41 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 41 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  0 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 85 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 36.8s                                        │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 20.63kB (approx)                            │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 879ms [min: 11ms, max: 4.7s, s.d.: 943ms] │
+└──────────────────────────────────────────────────────────────────┘

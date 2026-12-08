@@ -1,17 +1,13 @@
 {
   "info": {
-    "name": "LUMEN Semester Project \u2014 API & Authorization Tests",
+    "name": "LUMEN Semester Project — API & Authorization Tests",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run on a fresh seeded database with Postman cookie jar enabled. Auth.js callback redirects are followed automatically; login is confirmed using session requests."
+    "description": "Run on a fresh seeded database with the Postman cookie jar enabled. Login sets a signed HTTP-only session cookie; logout clears it. Verify sessions with /api/account."
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
-    },
-    {
-      "key": "csrf",
-      "value": ""
     },
     {
       "key": "runId",
@@ -337,61 +333,24 @@
       ]
     },
     {
-      "name": "CSRF for regular",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/csrf"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
-              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "Login regular",
       "request": {
         "method": "POST",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/callback/credentials",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
         "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "csrfToken",
-              "value": "{{csrf}}",
-              "type": "text"
-            },
-            {
-              "key": "email",
-              "value": "user@test.com",
-              "type": "text"
-            },
-            {
-              "key": "password",
-              "value": "User@123",
-              "type": "text"
-            },
-            {
-              "key": "callbackUrl",
-              "value": "{{baseUrl}}/",
-              "type": "text"
-            },
-            {
-              "key": "json",
-              "value": "true",
-              "type": "text"
+          "mode": "raw",
+          "raw": "{\"email\":\"user@test.com\",\"password\":\"User@123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
             }
-          ]
+          }
         }
       },
       "event": [
@@ -412,7 +371,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/session"
+        "url": "{{baseUrl}}/api/account"
       },
       "event": [
         {
@@ -422,7 +381,7 @@
             "exec": [
               "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
               "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().user.role).to.eql(\"USER\"));"
+              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().role).to.eql(\"USER\"));"
             ]
           }
         }
@@ -579,52 +538,11 @@
       ]
     },
     {
-      "name": "CSRF for logout",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/csrf"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
-              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "Logout",
       "request": {
         "method": "POST",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/signout",
-        "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "csrfToken",
-              "value": "{{csrf}}",
-              "type": "text"
-            },
-            {
-              "key": "callbackUrl",
-              "value": "{{baseUrl}}/",
-              "type": "text"
-            },
-            {
-              "key": "json",
-              "value": "true",
-              "type": "text"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/auth/logout"
       },
       "event": [
         {
@@ -640,61 +558,24 @@
       ]
     },
     {
-      "name": "CSRF for second user",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/csrf"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
-              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "Login second user",
       "request": {
         "method": "POST",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/callback/credentials",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
         "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "csrfToken",
-              "value": "{{csrf}}",
-              "type": "text"
-            },
-            {
-              "key": "email",
-              "value": "postman{{runId}}@example.com",
-              "type": "text"
-            },
-            {
-              "key": "password",
-              "value": "Demo@123",
-              "type": "text"
-            },
-            {
-              "key": "callbackUrl",
-              "value": "{{baseUrl}}/",
-              "type": "text"
-            },
-            {
-              "key": "json",
-              "value": "true",
-              "type": "text"
+          "mode": "raw",
+          "raw": "{\"email\":\"postman{{runId}}@example.com\",\"password\":\"Demo@123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
             }
-          ]
+          }
         }
       },
       "event": [
@@ -715,7 +596,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/session"
+        "url": "{{baseUrl}}/api/account"
       },
       "event": [
         {
@@ -725,7 +606,7 @@
             "exec": [
               "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
               "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().user.role).to.eql(\"USER\"));"
+              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().role).to.eql(\"USER\"));"
             ]
           }
         }
@@ -935,52 +816,11 @@
       ]
     },
     {
-      "name": "CSRF for logout",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/csrf"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
-              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "Logout",
       "request": {
         "method": "POST",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/signout",
-        "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "csrfToken",
-              "value": "{{csrf}}",
-              "type": "text"
-            },
-            {
-              "key": "callbackUrl",
-              "value": "{{baseUrl}}/",
-              "type": "text"
-            },
-            {
-              "key": "json",
-              "value": "true",
-              "type": "text"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/auth/logout"
       },
       "event": [
         {
@@ -996,61 +836,24 @@
       ]
     },
     {
-      "name": "CSRF for admin",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/csrf"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
-              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "Login admin",
       "request": {
         "method": "POST",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/callback/credentials",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
         "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "csrfToken",
-              "value": "{{csrf}}",
-              "type": "text"
-            },
-            {
-              "key": "email",
-              "value": "admin@test.com",
-              "type": "text"
-            },
-            {
-              "key": "password",
-              "value": "Admin@123",
-              "type": "text"
-            },
-            {
-              "key": "callbackUrl",
-              "value": "{{baseUrl}}/",
-              "type": "text"
-            },
-            {
-              "key": "json",
-              "value": "true",
-              "type": "text"
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@test.com\",\"password\":\"Admin@123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
             }
-          ]
+          }
         }
       },
       "event": [
@@ -1071,7 +874,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/session"
+        "url": "{{baseUrl}}/api/account"
       },
       "event": [
         {
@@ -1081,7 +884,7 @@
             "exec": [
               "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
               "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().user.role).to.eql(\"ADMIN\"));"
+              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().role).to.eql(\"ADMIN\"));"
             ]
           }
         }
@@ -1237,52 +1040,11 @@
       ]
     },
     {
-      "name": "CSRF for logout",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/auth/csrf"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
-              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
-              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "Logout",
       "request": {
         "method": "POST",
         "header": [],
-        "url": "{{baseUrl}}/api/auth/signout",
-        "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "csrfToken",
-              "value": "{{csrf}}",
-              "type": "text"
-            },
-            {
-              "key": "callbackUrl",
-              "value": "{{baseUrl}}/",
-              "type": "text"
-            },
-            {
-              "key": "json",
-              "value": "true",
-              "type": "text"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/auth/logout"
       },
       "event": [
         {

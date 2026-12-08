@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useWatchlist } from "./WatchlistProvider";
 import SearchPanel from "./SearchPanel";
 
 import type { Movie } from "@/lib/movies";
-import { signOut } from "next-auth/react";
 interface NavbarProps { brand?: string; user?: {name?:string|null;role:string}; catalog:Movie[] }
 
 const links = [
@@ -20,8 +19,10 @@ const links = [
 
 export default function Navbar({ brand = "LUMEN", user, catalog }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const { ids } = useWatchlist();
   const active = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
 
@@ -38,7 +39,7 @@ export default function Navbar({ brand = "LUMEN", user, catalog }: NavbarProps) 
         <nav aria-label="Main navigation" className="hidden h-full items-center gap-6 md:flex lg:gap-9">
           {links.map((link) => <Link key={link.href} href={link.href} aria-current={active(link.href) ? "page" : undefined} className={`flex h-full items-center text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-white ${active(link.href) ? "text-white" : "text-[#929292] hover:text-white"}`}>{link.label}{link.href === "/watchlist" && ids.length > 0 && <span className="ml-1.5 text-[11px] text-[#929292]">{ids.length}</span>}</Link>)}
         </nav>
-        {user ? <div className="flex items-center gap-2 text-xs"><span className="hidden lg:inline">{user.name} · {user.role}</span>{user.role === "ADMIN" && <Link href="/admin">Admin</Link>}<button onClick={()=>signOut({redirectTo:"/"})}>Logout</button></div> : <Link href="/login" className="text-sm">Login</Link>}<button type="button" onClick={() => { setOpen(false); setSearchOpen(true); }} aria-label="Search movies and series" aria-haspopup="dialog" aria-expanded={searchOpen} className="inline-flex h-10 w-10 items-center justify-center text-[#d4d4d4] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><Search size={20} strokeWidth={1.7} aria-hidden /></button>
+        {user ? <div className="flex items-center gap-2 text-xs"><span className="hidden lg:inline">{user.name} · {user.role}</span>{user.role === "ADMIN" && <Link href="/admin">Admin</Link>}<button type="button" onClick={async () => { setLogoutError(""); try { const response = await fetch('/api/auth/logout', { method: 'POST' }); if (!response.ok) throw Error(); router.replace('/'); router.refresh(); } catch { setLogoutError('Could not log out. Please try again.'); } }}>Logout</button>{logoutError && <span role="alert" className="text-red-300">{logoutError}</span>}</div> : <Link href="/login" className="text-sm">Login</Link>}<button type="button" onClick={() => { setOpen(false); setSearchOpen(true); }} aria-label="Search movies and series" aria-haspopup="dialog" aria-expanded={searchOpen} className="inline-flex h-10 w-10 items-center justify-center text-[#d4d4d4] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><Search size={20} strokeWidth={1.7} aria-hidden /></button>
         <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)} className="inline-flex h-10 w-10 items-center justify-center text-[#d4d4d4] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden">{open ? <X size={22} strokeWidth={1.6} /> : <Menu size={22} strokeWidth={1.6} />}</button>
       </div>
     </div>

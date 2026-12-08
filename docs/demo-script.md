@@ -9,7 +9,7 @@ Record one MP4 at 720p or higher. The presenter column follows the team's assign
 | 4:45–6:45 | Naveedullah | Sign in as the seeded admin. Open Add title. Use the example below. Save, edit the title, show the new value in the catalog, then delete the test movie. |
 | 6:45–8:45 | Basit and Kashan | In a private window sign in as viewer@test.com. Open /admin to show the forbidden page. Paste the copied private entry URL to show the missing-entry page. In Postman use a fresh cookie jar and GET /api/watchlist to show the 401 response. |
 | 8:45–10:05 | Basit | Open src/proxy.ts. Explain the matcher, guest redirect, callbackUrl, authenticated guest-page redirect and admin check. Open src/app/api/media/route.ts and trace GET to listMedia, query validation and database selection. |
-| 10:05–11:25 | Kashan | Open src/auth.ts. Explain how Credentials checks bcrypt and how the ID and role reach the session. Trace getWatchlistItem in src/lib/services.ts and show why another user's ID cannot grant access. |
+| 10:05–11:25 | Kashan | Open src/app/api/auth/login/route.ts and src/lib/session.ts. Explain bcrypt verification, the signed HTTP-only cookie, and how ID and role reach server requests. Trace getWatchlistItem in src/lib/services.ts and show why another user's ID cannot grant access. |
 | 11:25–13:00 | Naveedullah | Open prisma/schema.prisma. Show User → WatchlistItem and MediaItem ↔ Genre, then trace createMediaAction → saveMedia → requireUser(true) → database write → revalidation. |
 | 13:00–14:00 | Naveedullah | Run npx prisma studio with the project's pinned Prisma 6. Show the demo User rows and hashed password column. Point to the demo role, then the seeded MediaItem and Genre records. |
 

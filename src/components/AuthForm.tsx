@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 export default function AuthForm({ register = false, callbackUrl = '/watchlist' }: {
@@ -16,12 +15,16 @@ export default function AuthForm({ register = false, callbackUrl = '/watchlist' 
         router.push('/login');
     }
     else {
-        const r = await signIn('credentials', { email: d.email, password: d.password, redirect: false, redirectTo: callbackUrl });
-        if (!r || r.error) {
-            setError('Incorrect email or password.');
+        const r = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(d),
+        });
+        if (!r.ok) {
+            setError((await r.json()).error ?? 'Unable to log in.');
             return;
         }
-        window.location.assign(r.url ?? callbackUrl);
+        window.location.assign(callbackUrl);
     }
 }
 catch {
