@@ -92,7 +92,163 @@ Media input: slug, title, type (MOVIE/TV), synopsis, overview, releaseYear, dura
 `watchlistActions.ts` toggles and changes status; `reviewActions.ts` adds/deletes reviews; `mediaActions.ts` creates/updates/deletes media; `contactActions.ts` persists messages. All call the same services as the REST API, return friendly feedback and revalidate the layout after mutations. Admin pages and watchlist pages independently check access before reading protected data.
 
 
-## AI disclosure and verification
-ChatGPT assisted with extending the existing Assignment 3 source, schema design, authentication, route handlers, forms, documentation and static checks. No prebuilt starter was used. The contribution table above is a proposed division, not a claim that members independently wrote generated code. Each member must review and explain their section.
+================================================================
+1. CATALOG APIs
+================================================================
 
-Verification results are in `docs/verification.md`.
+01. GET http://localhost:3000/api/media
+    Access: Public
+    Purpose: Retrieve paginated movies and TV shows.
+    Expected success: 200 OK
+
+02. GET http://localhost:3000/api/media/<mediaId>
+    Access: Public
+    Purpose: Retrieve one title using its database ID.
+    Expected success: 200 OK
+
+03. GET http://localhost:3000/api/genres
+    Access: Public
+    Purpose: Retrieve available genres.
+    Expected success: 200 OK
+
+04. POST http://localhost:3000/api/media
+    Access: Admin
+    Purpose: Create a movie or TV show.
+    Input: Valid media JSON from the test collection.
+    Expected success: 201 Created
+
+05. PATCH http://localhost:3000/api/media/<mediaId>
+    Access: Admin
+    Purpose: Update an existing title.
+    Input: Fields to update, using the collection's JSON body.
+    Expected success: 200 OK
+
+06. DELETE http://localhost:3000/api/media/<mediaId>
+    Access: Admin
+    Purpose: Delete a title.
+    Use the temporary title created during the test, not a seeded title.
+
+PUBLIC GET EXAMPLES — paste directly into your browser:
+
+http://localhost:3000/api/media
+http://localhost:3000/api/media?type=MOVIE
+http://localhost:3000/api/media?type=TV
+http://localhost:3000/api/media?q=interstellar
+http://localhost:3000/api/media?q=Nolan
+http://localhost:3000/api/media?genre=Sci-Fi
+http://localhost:3000/api/media?page=2&limit=5
+http://localhost:3000/api/media?type=MOVIE&genre=Sci-Fi&page=1&limit=5
+http://localhost:3000/api/genres
+
+VALIDATION / ERROR EXAMPLES:
+
+http://localhost:3000/api/media?page=-1
+Expected: 400 (invalid page)
+
+http://localhost:3000/api/media?limit=500
+Expected: 400 (limit exceeds maximum)
+
+http://localhost:3000/api/media?type=INVALID
+Expected: 400 (invalid type)
+
+http://localhost:3000/api/media/bad
+Expected: 400 (invalid ObjectId)
+
+http://localhost:3000/api/media/000000000000000000000000
+Expected: 404 if the ID does not exist.
+
+================================================================
+2. AUTHENTICATION AND ACCOUNT APIs
+================================================================
+
+07. POST http://localhost:3000/api/auth/register
+    Access: Public
+    Purpose: Register a new account.
+    Input: Registration JSON from the collection.
+
+08. POST http://localhost:3000/api/auth/login
+    Purpose: Log in with an email and password.
+    Input: JSON credentials from the collection.
+    Result: A signed, HTTP-only session cookie.
+
+09. GET http://localhost:3000/api/account
+    Access: Authenticated user
+    Purpose: Retrieve the current account information.
+    Expected: 200 when authenticated; 401 when unauthenticated.
+
+10. POST http://localhost:3000/api/auth/logout
+    Purpose: Clear the session cookie.
+
+11. GET http://localhost:3000/api/account
+    Purpose: Check that the account is unavailable after logout.
+    Expected: 401.
+
+12. POST http://localhost:3000/api/auth/login
+    Purpose: Check that a wrong password is rejected.
+    Expected: 401 without a session cookie.
+
+================================================================
+3. WATCHLIST APIs
+================================================================
+
+13. GET http://localhost:3000/api/watchlist
+    Access: Authenticated user
+    Purpose: Retrieve the current user's watchlist.
+
+14. POST http://localhost:3000/api/watchlist
+    Access: Authenticated user
+    Purpose: Toggle a title in the user's watchlist.
+    Input: Media ID using the collection's JSON body.
+
+15. GET http://localhost:3000/api/watchlist/<watchId>
+    Access: Owner of the watchlist entry
+    Purpose: Retrieve a specific watchlist entry.
+
+16. PATCH http://localhost:3000/api/watchlist/<watchId>
+    Access: Owner
+    Purpose: Update the watching status.
+    Input: Valid status from the collection.
+
+17. DELETE http://localhost:3000/api/watchlist/<watchId>
+    Access: Owner
+    Purpose: Remove an entry from the watchlist.
+
+Security demonstration:
+- A logged-out user should receive 401 on protected operations.
+- A second user must not be able to read, update or delete someone else's
+  watchlist entry. Follow the collection for the expected error status.
+
+================================================================
+4. REVIEW APIs
+================================================================
+
+18. GET http://localhost:3000/api/reviews?mediaItemId=<mediaId>
+    Access: Public
+    Purpose: Retrieve reviews for a selected title.
+
+19. POST http://localhost:3000/api/reviews
+    Access: Authenticated user
+    Purpose: Submit a review.
+    Input: Review JSON from the collection.
+
+20. DELETE http://localhost:3000/api/reviews/<reviewId>
+    Purpose: Delete a review subject to authorization.
+    Use the review ID obtained from the create response.
+
+================================================================
+5. CONTACT AND ADMIN APIs
+================================================================
+
+21. POST http://localhost:3000/api/contact
+    Access: Public
+    Purpose: Submit a contact message.
+    Input: Contact form JSON from the collection.
+
+22. GET http://localhost:3000/api/contact
+    Access: Admin
+    Purpose: Retrieve submitted contact messages.
+
+23. GET http://localhost:3000/api/admin/stats
+    Access: Admin
+    Purpose: Retrieve administrative statistics.
+    Expected: 200 for admin; 401 for guest; 403 for normal user.
