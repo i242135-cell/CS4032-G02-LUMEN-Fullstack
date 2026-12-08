@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mongodb"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  USER
+  ADMIN
+}
+enum MediaType {
+  MOVIE
+  TV
+}
+enum WatchStatus {
+  PLAN_TO_WATCH
+  WATCHED
+}
+model User {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+  email String @unique
+  passwordHash String
+  role Role @default(USER)
+  watchlist WatchlistItem[]
+  reviews Review[]
+  createdAt DateTime @default(now())
+}
+model MediaItem {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  slug String @unique
+  title String
+  type MediaType
+  synopsis String
+  overview String
+  releaseYear Int
+  durationOrSeasons String
+  rating Float
+  posterUrl String
+  backdropUrl String
+  trailerUrl String
+  director String
+  mood String
+  providers String[]
+  featured Boolean @default(false)
+  trending Boolean @default(false)
+  genreIds String[] @db.ObjectId
+  genres Genre[] @relation(fields: [genreIds], references: [id])
+  cast CastMember[]
+  watchlistItems WatchlistItem[]
+  reviews Review[]
+  createdAt DateTime @default(now())
+}
+type CastMember {
+  name String
+}
+model Genre {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String @unique
+  mediaIds String[] @db.ObjectId
+  mediaItems MediaItem[] @relation(fields: [mediaIds], references: [id])
+}
+model WatchlistItem {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user User @relation(fields: [userId], references: [id])
+  mediaItemId String @db.ObjectId
+  mediaItem MediaItem @relation(fields: [mediaItemId], references: [id])
+  status WatchStatus @default(PLAN_TO_WATCH)
+  addedAt DateTime @default(now())
+  @@unique([userId, mediaItemId])
+  @@index([mediaItemId])
+}
+model Review {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  rating Int
+  comment String
+  userId String @db.ObjectId
+  user User @relation(fields: [userId], references: [id])
+  mediaItemId String @db.ObjectId
+  mediaItem MediaItem @relation(fields: [mediaItemId], references: [id])
+  createdAt DateTime @default(now())
+  @@index([mediaItemId])
+}
+model ContactMessage {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+  email String
+  subject String
+  message String
+  createdAt DateTime @default(now())
+}

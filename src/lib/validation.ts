@@ -1,0 +1,13 @@
+import { z } from 'zod';
+export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid ID');
+export const slug = z.string().min(1).max(100).regex(/^[a-z0-9-]+$/);
+const text = (max: number, min = 1) => z.string().trim().min(min).max(max);
+export const loginSchema = z.object({ email: z.string().trim().email().max(254).toLowerCase(), password: z.string().min(1).max(72) });
+export const registerSchema = loginSchema.extend({ name: text(100, 2), password: z.string().min(6).max(72).refine(p => new TextEncoder().encode(p).length <= 72, 'Password is too long') });
+export const contactSchema = z.object({ name: text(100, 2), email: z.string().trim().email().max(254), subject: text(150), message: text(5000, 10) });
+export const statusSchema = z.object({ status: z.enum(['PLAN_TO_WATCH', 'WATCHED']) });
+export const watchSchema = z.object({ mediaItemId: z.union([objectId, slug]) });
+export const reviewSchema = z.object({ mediaItemId: objectId, rating: z.coerce.number().int().min(1).max(5), comment: text(2000, 2) });
+const asset = z.string().regex(/^\/(posters|backdrops)\/[a-zA-Z0-9_.-]+$/);
+export const mediaSchema = z.object({ slug, title: text(200), type: z.enum(['MOVIE', 'TV']), synopsis: text(5000), overview: text(1000), releaseYear: z.coerce.number().int().min(1888).max(2100), durationOrSeasons: text(100), rating: z.coerce.number().min(0).max(10), posterUrl: asset, backdropUrl: asset, trailerUrl: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/), director: text(200), mood: z.enum(['Thoughtful', 'Thrilling', 'Comforting', 'Adventurous', 'Dreamlike']), providers: z.array(text(100)).max(30), cast: z.array(text(100)).max(50), genres: z.array(text(60)).min(1).max(20), featured: z.boolean().default(false), trending: z.boolean().default(false) });
+export const listSchema = z.object({ q: z.string().trim().max(200).optional(), type: z.enum(['MOVIE', 'TV']).optional(), genre: text(60).optional(), page: z.coerce.number().int().min(1).max(10000).default(1), limit: z.coerce.number().int().min(1).max(100).default(12) });

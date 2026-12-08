@@ -1,0 +1,1301 @@
+{
+  "info": {
+    "name": "LUMEN Semester Project \u2014 API & Authorization Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run on a fresh seeded database with Postman cookie jar enabled. Auth.js callback redirects are followed automatically; login is confirmed using session requests."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "mediaId",
+      "value": ""
+    },
+    {
+      "key": "watchId",
+      "value": ""
+    },
+    {
+      "key": "otherWatchId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "createdId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Public list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/media?page=1&limit=12"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"runId\",Date.now().toString()); pm.collectionVariables.set(\"mediaId\",pm.response.json().items[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Genre list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/genres"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search and paginate",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/media?q=interstellar&type=MOVIE&genre=Sci-Fi&page=1&limit=12"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public title",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/media/{{mediaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/media/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\",()=>pm.response.to.have.status(400));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing title",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/media/000000000000000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\",()=>pm.response.to.have.status(404));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest watchlist",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\",()=>pm.response.to.have.status(401));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest create media",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/media",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"postman-demo-{{runId}}\",\n  \"title\": \"Postman demo\",\n  \"type\": \"MOVIE\",\n  \"synopsis\": \"Example synopsis\",\n  \"overview\": \"Example overview\",\n  \"releaseYear\": 2025,\n  \"durationOrSeasons\": \"1h 30m\",\n  \"rating\": 7,\n  \"posterUrl\": \"/posters/barbie.webp\",\n  \"backdropUrl\": \"/backdrops/interstellar-water.webp\",\n  \"trailerUrl\": \"https://www.youtube.com/watch?v=pBk4NYhWNMM\",\n  \"director\": \"Demo director\",\n  \"mood\": \"Thoughtful\",\n  \"providers\": [\n    \"Apple TV\"\n  ],\n  \"cast\": [\n    \"Demo actor\"\n  ],\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"featured\": false,\n  \"trending\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\",()=>pm.response.to.have.status(401));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register test account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Test\",\n  \"email\": \"postman{{runId}}@example.com\",\n  \"password\": \"Demo@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Test\",\n  \"email\": \"postman{{runId}}@example.com\",\n  \"password\": \"Demo@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\",()=>pm.response.to.have.status(400));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/contact",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"user@test.com\",\n  \"subject\": \"Feedback\",\n  \"message\": \"A useful movie catalog.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public reviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reviews?mediaItemId={{mediaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSRF for regular",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login regular",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/callback/credentials",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrfToken",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "user@test.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "User@123",
+              "type": "text"
+            },
+            {
+              "key": "callbackUrl",
+              "value": "{{baseUrl}}/",
+              "type": "text"
+            },
+            {
+              "key": "json",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify regular session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().user.role).to.eql(\"USER\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "My profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/account"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forbidden media create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/media",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"postman-demo-{{runId}}\",\n  \"title\": \"Postman demo\",\n  \"type\": \"MOVIE\",\n  \"synopsis\": \"Example synopsis\",\n  \"overview\": \"Example overview\",\n  \"releaseYear\": 2025,\n  \"durationOrSeasons\": \"1h 30m\",\n  \"rating\": 7,\n  \"posterUrl\": \"/posters/barbie.webp\",\n  \"backdropUrl\": \"/backdrops/interstellar-water.webp\",\n  \"trailerUrl\": \"https://www.youtube.com/watch?v=pBk4NYhWNMM\",\n  \"director\": \"Demo director\",\n  \"mood\": \"Thoughtful\",\n  \"providers\": [\n    \"Apple TV\"\n  ],\n  \"cast\": [\n    \"Demo actor\"\n  ],\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"featured\": false,\n  \"trending\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\",()=>pm.response.to.have.status(403));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forbidden contacts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/contact"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\",()=>pm.response.to.have.status(403));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchlist list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "var a=pm.response.json(); if(a.length)pm.collectionVariables.set(\"otherWatchId\",a[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mediaItemId\": \"{{mediaId}}\",\n  \"rating\": 5,\n  \"comment\": \"Postman review\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"reviewId\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete own review",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/reviews/{{reviewId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSRF for logout",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/signout",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrfToken",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "callbackUrl",
+              "value": "{{baseUrl}}/",
+              "type": "text"
+            },
+            {
+              "key": "json",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSRF for second user",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login second user",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/callback/credentials",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrfToken",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "postman{{runId}}@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Demo@123",
+              "type": "text"
+            },
+            {
+              "key": "callbackUrl",
+              "value": "{{baseUrl}}/",
+              "type": "text"
+            },
+            {
+              "key": "json",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify second user session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().user.role).to.eql(\"USER\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forbidden other user read",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist/{{otherWatchId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\",()=>pm.response.to.have.status(403));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forbidden other user update",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/watchlist/{{otherWatchId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"WATCHED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\",()=>pm.response.to.have.status(403));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forbidden other user delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist/{{otherWatchId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\",()=>pm.response.to.have.status(403));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/watchlist",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mediaItemId\": \"{{mediaId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read saved list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"watchId\",pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read own saved title",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist/{{watchId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mark watched",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/watchlist/{{watchId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"WATCHED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remove own saved title",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/watchlist/{{watchId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSRF for logout",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/signout",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrfToken",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "callbackUrl",
+              "value": "{{baseUrl}}/",
+              "type": "text"
+            },
+            {
+              "key": "json",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSRF for admin",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/callback/credentials",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrfToken",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "admin@test.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Admin@123",
+              "type": "text"
+            },
+            {
+              "key": "callbackUrl",
+              "value": "{{baseUrl}}/",
+              "type": "text"
+            },
+            {
+              "key": "json",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify admin session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.test(\"Correct role\",()=>pm.expect(pm.response.json().user.role).to.eql(\"ADMIN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin totals",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/admin/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/media",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"postman-demo-{{runId}}\",\n  \"title\": \"Postman demo\",\n  \"type\": \"MOVIE\",\n  \"synopsis\": \"Example synopsis\",\n  \"overview\": \"Example overview\",\n  \"releaseYear\": 2025,\n  \"durationOrSeasons\": \"1h 30m\",\n  \"rating\": 7,\n  \"posterUrl\": \"/posters/barbie.webp\",\n  \"backdropUrl\": \"/backdrops/interstellar-water.webp\",\n  \"trailerUrl\": \"https://www.youtube.com/watch?v=pBk4NYhWNMM\",\n  \"director\": \"Demo director\",\n  \"mood\": \"Thoughtful\",\n  \"providers\": [\n    \"Apple TV\"\n  ],\n  \"cast\": [\n    \"Demo actor\"\n  ],\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"featured\": false,\n  \"trending\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"createdId\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin updates title",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/media/{{createdId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Edited title\",\n  \"genres\": [\n    \"Comedy\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read edited title",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/media/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin deletes title",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/media/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin reads contacts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/contact"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSRF for logout",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/signout",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrfToken",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "callbackUrl",
+              "value": "{{baseUrl}}/",
+              "type": "text"
+            },
+            {
+              "key": "json",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No password hashes\",()=>pm.expect(pm.response.text()).not.to.include(\"passwordHash\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

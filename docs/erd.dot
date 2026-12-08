@@ -1,0 +1,18 @@
+digraph ERD {
+ graph [rankdir=LR, bgcolor="#ffffff", pad=.35, nodesep=.55, ranksep=.8, labelloc=t, label="LUMEN  |  MongoDB / Prisma entity relationships", fontsize=22, fontname="DejaVu Sans"];
+ node [shape=record, style=filled, fillcolor="#eef2f6", color="#34495e", fontname="DejaVu Sans", fontsize=11, margin=".12,.08"];
+ edge [color="#52677c", fontname="DejaVu Sans", fontsize=10, dir=both, arrowhead=none, arrowtail=none];
+ User [label="{User|PK id : ObjectId\l name\l email : unique\l passwordHash\l role : USER / ADMIN\l createdAt\l}"];
+ MediaItem [label="{MediaItem|PK id : ObjectId\l slug : unique\l title, type, synopsis, overview\l releaseYear, durationOrSeasons\l rating, posterUrl, backdropUrl\l trailerUrl, director, mood\l providers[], featured, trending\l genreIds[], cast[], createdAt\l}"];
+ Genre [label="{Genre|PK id : ObjectId\l name : unique\l mediaIds[]\l}"];
+ WatchlistItem [label="{WatchlistItem|PK id : ObjectId\l FK userId\l FK mediaItemId\l status, addedAt\l UNIQUE (userId, mediaItemId)\l}"];
+ Review [label="{Review|PK id : ObjectId\l FK userId\l FK mediaItemId\l rating, comment, createdAt\l}"];
+ ContactMessage [label="{ContactMessage|PK id : ObjectId\l name, email, subject\l message, createdAt\l}"];
+ CastMember [label="{CastMember (embedded)|name\l}", fillcolor="#fff4d9"];
+ User -> WatchlistItem [taillabel="1", headlabel="0..*"];
+ User -> Review [taillabel="1", headlabel="0..*"];
+ WatchlistItem -> MediaItem [taillabel="0..*", headlabel="1"];
+ Review -> MediaItem [taillabel="0..*", headlabel="1"];
+ MediaItem -> Genre [taillabel="0..*", headlabel="0..*", label="both ID arrays"];
+ MediaItem -> CastMember [style=dashed,label="embedded",taillabel="1",headlabel="0..*"];
+}
