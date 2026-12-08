@@ -95,6 +95,7 @@ Media input: slug, title, type (MOVIE/TV), synopsis, overview, releaseYear, dura
 - Original frontend deployment: https://lumenbnk.vercel.app/ (not a deployment of this upgrade).
 - Full-stack semester repository: https://github.com/i242135-cell/CS4032-G02-LUMEN-Fullstack
 - The full-stack semester upgrade does not yet have a published deployment URL.
+- For a hosted deployment, set `DATABASE_URL` to a MongoDB Atlas connection string, `AUTH_SECRET` to a random secret, and `AUTH_URL` to the deployed origin. Run `node --env-file=.env.production.local --import tsx prisma/seed-catalog.ts` locally to populate titles without the public demo accounts. Keep `.env.production.local` out of Git.
 - [Recorded browser walkthrough](docs/browser-walkthrough.mp4) and [three-member recording script](docs/demo-script.md). The short silent walkthrough is rehearsal footage. The assessed group recording requires all three presenters.
 - Record 12–15 minutes, all three members speaking; follow `docs/demo-checklist.md`.
 - Exclude `.env`, `node_modules`, `.next`. The dependency lock includes the full-stack dependencies.
