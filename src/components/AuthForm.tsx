@@ -6,7 +6,7 @@ import Link from 'next/link';
 export default function AuthForm({ register = false, callbackUrl = '/watchlist' }: {
     register?: boolean;
     callbackUrl?: string;
-}) { const router = useRouter(); const [error, setError] = useState(''), [busy, setBusy] = useState(false); return <main className="mx-auto max-w-md px-5 py-20"><h1 className="font-display text-4xl">{register ? 'Create account' : 'Welcome back'}</h1><form className="mt-8 space-y-5 rounded-xl border border-white/10 bg-[#141414] p-6" onSubmit={async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)); setError(''); setBusy(true); try {
+}) { const router = useRouter(); const [error, setError] = useState(''), [busy, setBusy] = useState(false); return <main className="mx-auto max-w-md px-5 py-20"><h1 className="font-display text-4xl">{register ? 'Create account' : 'Welcome back'}</h1><form method="post" className="mt-8 space-y-5 rounded-xl border border-white/10 bg-[#141414] p-6" onSubmit={async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)); setError(''); setBusy(true); try {
     if (register) {
         const r = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
         if (!r.ok) {
